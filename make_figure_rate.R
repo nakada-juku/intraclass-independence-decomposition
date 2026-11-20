@@ -6,9 +6,10 @@
 #  the sample size on both logarithmic scales, where the theoretical
 #  rate sd(D) = O(n^{-1/2}) is a straight line of slope -1/2.
 #
-#  The point of the display is the departure from straightness: at the
-#  marginals that have entered the asymptotic regime the points lie on a
-#  line, and at the most concentrated one they do not.
+#  The point of the display is that the slope is common to every
+#  marginal: what the marginal changes is the constant, not the rate.
+#  The most concentrated marginal is the slowest to reach that slope,
+#  which is why the grid is carried to n = 10000.
 #
 #  Usage: Rscript make_figure_rate.R [outfile]
 # =====================================================================

@@ -124,8 +124,9 @@ make_grid <- function(design = c("main", "curve", "order", "order2", "order3")) 
                      shape = sprintf("H%.2f", ENTROPY_LEVELS),
                      stringsAsFactors = FALSE)
   } else if (design == "order3") {
-    ## Carried far enough for e_min to exceed five at every marginal, which it
-    ## does not under `order` and `order2` alone.
+    ## Carried far enough for e_min to exceed five at every marginal when r = 3
+    ## and at every marginal but the most concentrated when r = 4 and 5, which
+    ## it does not under `order` and `order2` alone.
     NS <- c(10000)
     g <- expand.grid(case = "1", r = c(3, 4, 5), n = NS,
                      shape = sprintf("H%.2f", ENTROPY_LEVELS),
