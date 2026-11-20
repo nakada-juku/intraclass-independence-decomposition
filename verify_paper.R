@@ -67,6 +67,14 @@ c2 <- main[main$case %in% c("2a", "2b") & main$shape == "skew", ]
 ok("Case 2, ZC size, lower",      min(c2$rej_ZC), 2.8, 0.051)
 ok("Case 2, ZC size, upper",      max(c2$rej_ZC), 6.3, 0.051)
 ok("largest mean of D over alternatives", max(main$D_mean), 15.1, 0.051)
+## Power at the more concentrated marginal (Subsection 5.3), setting (i), r = 5, n = 100
+sp <- main[main$shape == "sparse" & main$r == 5 & main$n == 100, ]
+ok("sparse marginal, Case 3 (i), ZC test",       sp$rej_ZC[sp$case == "3a"],  45.3, 0.051)
+ok("sparse marginal, Case 3 (i), omnibus test",  sp$rej_LRT[sp$case == "3a"], 22.5, 0.051)
+ok("sparse marginal, Case 4 (i), ZC test",       sp$rej_ZC[sp$case == "4a"],  97.5, 0.051)
+ok("sparse marginal, Case 4 (i), omnibus test",  sp$rej_LRT[sp$case == "4a"], 83.7, 0.051)
+ok("sparse power block, largest share with an empty cell",
+   max(main$any_zero[main$shape == "sparse" & main$case != "1"]), 68, 0.51)
 
 sl <- c(); r2 <- c()
 for (sh in unique(order$shape)) for (rr in sort(unique(order$r))) {
@@ -84,6 +92,9 @@ for (m in c(1, 2, 5, 10)) {
   cat(sprintf("  %-50s %3d conditions, largest 95%% point %.3f, %d marginals\n",
               sprintf("e_min >= %d", m), nrow(z), max(z$D_q95), length(unique(z$shape))))
 }
+z5 <- order[order$emin >= 5, ]
+ok("conditions with e_min >= 5", nrow(z5), 75, 0)
+ok("largest 95th percentile of |D| there", max(z5$D_q95), 0.268, 0.00051)
 mx <- max(order$D_q95[order$emin >= 5])
 w  <- order[order$emin >= 5, ][which.max(order$D_q95[order$emin >= 5]), ]
 cat(sprintf("  %-50s %s r=%d n=%d\n", "worst condition with e_min >= 5", w$shape, w$r, w$n))

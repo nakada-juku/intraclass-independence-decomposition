@@ -107,8 +107,8 @@ w("%% longtable fixes its caption width at 4in; widen it to the text block.")
 w("\\setlength{\\LTcapwidth}{\\textwidth}")
 w("\\begin{longtable}{@{\\extracolsep{\\fill}}llrrrrrrr}")
 w("\\caption{Empirical power (\\%) at the nominal $5\\%$ level over the whole design,",
-  " at the less concentrated marginal of Table~\\ref{Table_size}",
-  " ($\\mathcal{H}(\\bm{p})/\\log r=0.94$--$0.97$)}")
+  " at the two marginals of Table~\\ref{Table_size}; the last two blocks are at the",
+  " more concentrated one}")
 w("\\label{Table_power_full} \\\\")
 HEAD <- paste("Case & setting & $r$ & $n$ & $G^{2}(H_{I})$ & $G^{2}(H_{ZC})$ &",
               "$G^{2}(H_{LL})$ & Bonferroni & Fisher \\\\")
@@ -118,15 +118,28 @@ w("\\toprule"); w(HEAD, " \\midrule"); w("\\endhead")
 w("\\midrule")
 w("\\multicolumn{9}{r@{}}{\\textit{continued on the next page}} \\\\")
 w("\\endfoot"); w("\\bottomrule"); w("\\endlastfoot")
+## The less concentrated marginal is crossed with every case, r and n; the more
+## concentrated one was run only at r = 4, 5 and n = 50, 100, in setting (i) of
+## Cases 3 and 4 (the sparse block of make_grid), and follows in the last two blocks.
+BLOCKS <- list(list(shape = "skew",   cases = c("2a","2b","3a","3b","4a","4b")),
+               list(shape = "sparse", cases = c("3a","4a")))
 prevc <- ""
-for (cs in c("2a","2b","3a","3b","4a","4b")) {
-  dd <- main[main$case == cs & main$shape == "skew", ]; dd <- dd[order(dd$r, dd$n), ]
-  for (i in seq_len(nrow(dd))) {
-    g <- dd[i, ]
-    c1 <- if (LAB[[cs]] == prevc) "" else LAB[[cs]]; prevc <- LAB[[cs]]
-    c2 <- if (i == 1) SETT[[cs]] else ""
-    w(sprintf("%s & %s & %d & %d & %.1f & %.1f & %.1f & %.1f & %.1f \\\\",
-              c1, c2, g$r, g$n, g$rej_LRT, g$rej_ZC, g$rej_LL, g$rej_bonf, g$rej_fisher))
+for (b in seq_along(BLOCKS)) {
+  if (b > 1) {
+    w("\\midrule")
+    w("\\multicolumn{9}{@{}l}{\\textit{More concentrated marginal}} \\\\*")
+    prevc <- ""
+  }
+  for (cs in BLOCKS[[b]]$cases) {
+    dd <- main[main$case == cs & main$shape == BLOCKS[[b]]$shape, ]; dd <- dd[order(dd$r, dd$n), ]
+    if (prevc != "") w("\\midrule")
+    for (i in seq_len(nrow(dd))) {
+      g <- dd[i, ]
+      c1 <- if (LAB[[cs]] == prevc) "" else LAB[[cs]]; prevc <- LAB[[cs]]
+      c2 <- if (i == 1) SETT[[cs]] else ""
+      w(sprintf("%s & %s & %d & %d & %.1f & %.1f & %.1f & %.1f & %.1f \\\\",
+                c1, c2, g$r, g$n, g$rej_LRT, g$rej_ZC, g$rej_LL, g$rej_bonf, g$rej_fisher))
+    }
   }
 }
 w("\\end{longtable}"); w("\\endgroup")
