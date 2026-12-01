@@ -159,6 +159,8 @@ DATA <- list("Table~\\ref{Table_3}" = list(y = c(4,17,8,21,20,6), r = 3),
              "Data 1" = list(y = c(14,85,194,65,81,272,136,263,318,42), r = 4),
              "Data 2" = list(y = c(45,85,74,33,65,93,69,62,52,24), r = 4))
 w("")
+# a p-value that would print as 0.000 is shown as <0.001
+fmt_p <- function(p) if (sprintf("%.3f", p) == "0.000") "$<$0.001" else sprintf("%.3f", p)
 w("%%%% TABLE: scores")
 w("\\begin{table}[htbp]")
 w("\\centering")
@@ -171,9 +173,9 @@ for (nm in names(DATA)) {
   d <- DATA[[nm]]; first <- TRUE
   for (sc in names(SETS(d$y, d$r))) {
     o <- decompose(d$y, d$r, SETS(d$y, d$r)[[sc]])
-    w(sprintf("%s & %s & %.3f\\,(%.3f) & %.3f\\,(%.3f) & %.3f\\,(%.3f) & %.3f \\\\",
-              if (first) nm else "", sc, o$G2[["ZC"]], o$p[["ZC"]],
-              o$G2[["LL"]], o$p[["LL"]], o$G2[["I"]], o$p[["I"]], o$theta))
+    w(sprintf("%s & %s & %.3f\\,(%s) & %.3f\\,(%s) & %.3f\\,(%s) & %.3f \\\\",
+              if (first) nm else "", sc, o$G2[["ZC"]], fmt_p(o$p[["ZC"]]),
+              o$G2[["LL"]], fmt_p(o$p[["LL"]]), o$G2[["I"]], fmt_p(o$p[["I"]]), o$theta))
     first <- FALSE
   }
   if (nm != "Data 2") w("\\midrule")
